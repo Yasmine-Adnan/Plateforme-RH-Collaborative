@@ -23,7 +23,7 @@ public class LeaveService
     public async Task AddAsync(Leave entity)
     {
         // 1. Délai de 48h
-       if (entity.StartDate < DateTime.Now.AddHours(12))
+        if (entity.StartDate < DateTime.Now.AddHours(48))
             throw new BusinessException("La demande doit être soumise au moins 48h à l'avance.");
 
         // 2. Vérification du solde
