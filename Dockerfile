@@ -15,6 +15,9 @@ FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS runtime
 WORKDIR /app
 COPY --from=build /app/publish .
 
+# Sécurité : installer les correctifs des paquets Debian
+RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
+
 EXPOSE 8080
 USER $APP_UID
 ENTRYPOINT ["dotnet", "PlateformeRHCollaborative.Web.dll"]
