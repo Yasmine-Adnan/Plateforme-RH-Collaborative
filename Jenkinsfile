@@ -5,6 +5,7 @@ pipeline {
         skipDefaultCheckout(true)
         timestamps()
         buildDiscarder(logRotator(numToKeepStr: '10'))
+        disableConcurrentBuilds()
     }
 
     triggers {
