@@ -10,3 +10,6 @@ PlateformeRHCollaborative.Tests/
 .env
 ci/
 Jenkinsfile
+.sonar/
+.sonarqube/
+TestResults/

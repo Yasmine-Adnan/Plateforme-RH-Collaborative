@@ -56,6 +56,40 @@ pipeline {
             }
         }
 
+        stage('Analyse SonarQube') {
+            agent {
+                docker {
+                    image 'mcr.microsoft.com/dotnet/sdk:9.0'
+                    args '-v nuget-cache:/root/.nuget/packages -v sonar-cache:/root/.sonar'
+                    reuseNode true
+                }
+            }
+            steps {
+                withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
+                    sh '''
+                        TOOLS=.sonar/tools
+                        [ -x $TOOLS/dotnet-sonarscanner ] || dotnet tool install dotnet-sonarscanner --tool-path $TOOLS
+
+                        $TOOLS/dotnet-sonarscanner begin \
+                          /k:"Yasmine-Adnan_Plateforme-RH-Collaborative" \
+                          /o:"yasmine-adnan" \
+                          /d:sonar.host.url="https://sonarcloud.io" \
+                          /d:sonar.token="$SONAR_TOKEN" \
+                          /d:sonar.cs.opencover.reportsPaths="**/coverage.opencover.xml" \
+                          /d:sonar.qualitygate.wait=true
+
+                        dotnet build PlateformeRHCollaborative.Web.sln -c Release
+
+                        dotnet test PlateformeRHCollaborative.Tests/PlateformeRHCollaborative.Tests.csproj -c Release --no-build \
+                          --collect:"XPlat Code Coverage" --results-directory TestResults/coverage \
+                          -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover
+
+                        $TOOLS/dotnet-sonarscanner end /d:sonar.token="$SONAR_TOKEN"
+                    '''
+                }
+            }
+        }
+
         stage('Image Docker') {
             steps {
                 sh 'docker build --pull -t $IMAGE_NAME:$IMAGE_TAG -t $IMAGE_NAME:latest .'
