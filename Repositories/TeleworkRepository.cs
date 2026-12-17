@@ -65,7 +65,6 @@ public class TeleworkRepository : ITeleworkRepository
     public async Task<int> GetApprovedCountForTeamAsync(int managerId, DateTime start, DateTime end)
     {
         return await _db.Teleworks
-            .Include(t => t.Employee)
             .Where(t => t.Employee.ManagerId == managerId 
                         && t.Status == "Approved" 
                         && t.StartDate <= end 

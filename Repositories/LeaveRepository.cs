@@ -65,7 +65,6 @@ public class LeaveRepository : ILeaveRepository
     public async Task<int> GetApprovedCountForTeamAsync(int managerId, DateTime start, DateTime end)
     {
         return await _db.Leaves
-            .Include(l => l.Employee)
             .Where(l => l.Employee.ManagerId == managerId 
                         && l.Status == "Approved" 
                         && l.StartDate <= end 
